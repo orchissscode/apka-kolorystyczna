@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ChromaStudio</title>
+<link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --text: #161621;
+    --muted: #6b6b80;
+    --border: rgba(0, 0, 0, 0.08);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --accent: #6366f1;
+    --accent-fg: #ffffff;
+    --ok: #16a34a;
+    --warn: #eab308;
+    --bad: #ef4444;
+  }
+  [data-theme="dark"] {
+    --bg: #0d0e14;
+    --card: #181923;
+    --text: #f2f2f7;
+    --muted: #9a9ab0;
+    --border: rgba(255, 255, 255, 0.08);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --accent: #818cf8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Nunito", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s ease, color 0.3s ease;
+    padding-bottom: 120px;
+  }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px;
+  }
+  header.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: conic-gradient(from 180deg, #ef4444, #eab308, #16a34a, #6366f1, #ec4899, #ef4444);
+    box-shadow: var(--shadow-sm);
+  }
+  .logo-sub { color: var(--muted); font-size: 13px; font-weight: 600; margin-left: 4px; }
+  .theme-toggle {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease;
+  }
+  .theme-toggle:hover { transform: translateY(-1px); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 20px;
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 720px) { .input-grid { grid-template-columns: 1fr; } }
+  .input-card h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .pick-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .big-swatch {
+    width: 80px;
+    height: 80px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    overflow: hidden;
+    padding: 0;
+    position: relative;
+  }
+  .big-swatch input[type="color"] {
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+  }
+  .hex-input {
+    flex: 1;
+    min-width: 140px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .hex-input:focus { border-color: var(--accent); }
+  .rgb-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .drop-zone {
+    position: relative;
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--bg);
+  }
+  .drop-zone.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
+  .drop-zone p { margin: 4px 0; }
+  .drop-zone .small { font-size: 12px; color: var(--muted); }
+  .drop-zone input[type="file"] { display: none; }
+  .url-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .url-input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    outline: none;
+  }
+  .btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn.ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .analysis-status {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 18px;
+  }
+  .img-preview {
+    margin-top: 12px;
+    max-height: 180px;
+    border-radius: 12px;
+    display: none;
+    object-fit: cover;
+    width: 100%;
+  }
+  .section {
+    margin-top: 32px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .section-head .desc { color: var(--muted); font-size: 13px; font-weight: 600; }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .swatch {
+    position: relative;
+    border-radius: 18px;
+    aspect-ratio: 3 / 4.5;
+    min-height: 190px;
+    padding: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    overflow: hidden;
+  }
+  .swatch:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+  }
+  .swatch .wcag {
+    align-self: flex-start;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.85);
+    color: #161621;
+    backdrop-filter: blur(6px);
+  }
+  .swatch .wcag.dark-fg { background: rgba(22, 22, 33, 0.85); color: #f2f2f7; }
+  .swatch .codes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+  }
+  .swatch .hex {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .swatch .rgb {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  .swatch .set-base {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #161621;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .swatch .set-base.dark-fg { background: rgba(22, 22, 33, 0.85); color: #f2f2f7; }
+  .swatch:hover .set-base { opacity: 1; transform: translateY(0); }
+
+  .gradient-strip {
+    height: 120px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .gradient-strip .stops {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  .extracted-wrap { display: none; }
+  .extracted-wrap.visible { display: block; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .export-btn {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 14px 20px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.15s ease;
+    z-index: 999;
+  }
+  .export-btn:hover { transform: translateY(-3px) scale(1.02); }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1001;
+    padding: 20px;
+  }
+  .modal.show { display: flex; }
+  .modal-card {
+    background: var(--card);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 24px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-card h3 { margin: 0 0 12px; }
+  .modal-card pre {
+    flex: 1;
+    overflow: auto;
+    background: var(--bg);
+    padding: 16px;
+    border-radius: 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    margin: 0;
+    border: 1px solid var(--border);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+
+  .tints-grid { grid-template-columns: repeat(9, 1fr); }
+  @media (max-width: 900px) { .tints-grid { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app-header">
+    <div class="logo">
+      <div class="logo-mark" id="logo-mark"></div>
+      <div>
+        ChromaStudio<span class="logo-sub">palette explorer</span>
+      </div>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">☾ Dark</button>
+  </header>
+
+  <section class="input-grid">
+    <div class="card input-card">
+      <h3>Base color</h3>
+      <div class="pick-row">
+        <label class="big-swatch" id="big-swatch" style="background:#6366f1">
+          <input type="color" id="color-picker" value="#6366f1" />
+        </label>
+        <div style="flex:1;min-width:160px">
+          <input class="hex-input mono" id="hex-input" value="#6366F1" spellcheck="false" maxlength="7" />
+          <div class="rgb-label" id="rgb-label">rgb(99, 102, 241)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card input-card">
+      <h3>Extract from image</h3>
+      <label class="drop-zone" id="drop-zone">
+        <p><strong>Drop image</strong> · click · or Ctrl+V</p>
+        <p class="small">We'll ask Claude for 6 dominant colors</p>
+        <input type="file" id="file-input" accept="image/*" />
+      </label>
+      <div class="url-row">
+        <input class="url-input mono" id="url-input" placeholder="https://image-url.jpg" />
+        <button class="btn" id="url-btn">Analyze URL</button>
+      </div>
+      <div class="analysis-status" id="analysis-status"></div>
+      <img class="img-preview" id="img-preview" alt="preview" />
+    </div>
+  </section>
+
+  <section class="section extracted-wrap" id="extracted-wrap">
+    <div class="section-head">
+      <h2>Extracted from image</h2>
+      <div class="desc">Dominant colors via Claude</div>
+    </div>
+    <div class="palette-grid" id="extracted-grid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Complementary</h2>
+      <div class="desc">Opposite on the wheel</div>
+    </div>
+    <div class="palette-grid" id="pal-complementary"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Split-complementary</h2>
+      <div class="desc">Base + two neighbors of complement</div>
+    </div>
+    <div class="palette-grid" id="pal-split"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Triadic</h2>
+      <div class="desc">Three hues evenly spaced</div>
+    </div>
+    <div class="palette-grid" id="pal-triadic"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Analogous</h2>
+      <div class="desc">Neighbors on the wheel</div>
+    </div>
+    <div class="palette-grid" id="pal-analogous"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Tetradic</h2>
+      <div class="desc">Two complementary pairs</div>
+    </div>
+    <div class="palette-grid" id="pal-tetradic"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Monochromatic</h2>
+      <div class="desc">Same hue, varied S / L</div>
+    </div>
+    <div class="palette-grid" id="pal-mono"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Tints &amp; Shades</h2>
+      <div class="desc">9 lightness steps</div>
+    </div>
+    <div class="palette-grid tints-grid" id="pal-tints"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Gradient</h2>
+      <div class="desc">Base → complement</div>
+    </div>
+    <div class="gradient-strip" id="gradient-strip">
+      <div class="stops">
+        <span id="gradient-start">#000</span>
+        <span id="gradient-end">#fff</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="export-btn" id="export-btn">Export CSS ↓</button>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3>Export CSS</h3>
+    <pre id="export-pre"></pre>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modal-close">Close</button>
+      <button class="btn" id="copy-css">Copy</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+/* ================= COLOR MATH ================= */
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const mod = (n, m) => ((n % m) + m) % m;
+
+function hexToRgb(hex) {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map(c => c + c).join("") : h, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function rgbToHex({ r, g, b }) {
+  const toHex = v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0");
+  return "#" + (toHex(r) + toHex(g) + toHex(b)).toUpperCase();
+}
+
+function rgbToHsl({ r, g, b }) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = s = 0; }
+  else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h *= 60;
+  }
+  return { h, s: s * 100, l: l * 100 };
+}
+
+function hslToRgb({ h, s, l }) {
+  h = mod(h, 360) / 360; s = clamp(s, 0, 100) / 100; l = clamp(l, 0, 100) / 100;
+  if (s === 0) {
+    const v = l * 255;
+    return { r: v, g: v, b: v };
+  }
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1/6) return p + (q - p) * 6 * t;
+    if (t < 1/2) return q;
+    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return {
+    r: hue2rgb(p, q, h + 1/3) * 255,
+    g: hue2rgb(p, q, h) * 255,
+    b: hue2rgb(p, q, h - 1/3) * 255,
+  };
+}
+
+const hexToHsl = hex => rgbToHsl(hexToRgb(hex));
+const hslToHex = hsl => rgbToHex(hslToRgb(hsl));
+
+function relLuminance({ r, g, b }) {
+  const srgb = [r, g, b].map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+}
+
+function contrastRatio(hex1, hex2) {
+  const l1 = relLuminance(hexToRgb(hex1));
+  const l2 = relLuminance(hexToRgb(hex2));
+  const [a, b] = l1 > l2 ? [l1, l2] : [l2, l1];
+  return (a + 0.05) / (b + 0.05);
+}
+
+function wcagLabel(hex) {
+  const white = contrastRatio(hex, "#ffffff");
+  const black = contrastRatio(hex, "#000000");
+  const best = white > black ? white : black;
+  const tier = best >= 7 ? "AAA" : best >= 4.5 ? "AA" : best >= 3 ? "AA Lg" : "Fail";
+  return { ratio: best.toFixed(2), tier, against: white > black ? "#fff" : "#000" };
+}
+
+function isValidHex(h) {
+  return /^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(h);
+}
+
+function normalizeHex(h) {
+  if (!h) return null;
+  let s = h.startsWith("#") ? h.slice(1) : h;
+  if (s.length === 3) s = s.split("").map(c => c + c).join("");
+  if (!/^[0-9a-fA-F]{6}$/.test(s)) return null;
+  return "#" + s.toUpperCase();
+}
+
+/* ================= PALETTE GENERATION ================= */
+function rotate(hsl, deg) { return { ...hsl, h: mod(hsl.h + deg, 360) }; }
+
+function palettes(baseHex) {
+  const hsl = hexToHsl(baseHex);
+  return {
+    complementary: [hsl, rotate(hsl, 180)],
+    split: [hsl, rotate(hsl, 150), rotate(hsl, 210)],
+    triadic: [hsl, rotate(hsl, 120), rotate(hsl, 240)],
+    analogous: [rotate(hsl, -30), hsl, rotate(hsl, 30)],
+    tetradic: [hsl, rotate(hsl, 90), rotate(hsl, 180), rotate(hsl, 270)],
+    mono: [
+      { ...hsl, s: clamp(hsl.s * 0.4, 0, 100), l: clamp(hsl.l + 25, 8, 92) },
+      { ...hsl, s: clamp(hsl.s * 0.6, 0, 100), l: clamp(hsl.l + 15, 8, 92) },
+      { ...hsl, s: hsl.s, l: clamp(hsl.l + 5, 8, 92) },
+      hsl,
+      { ...hsl, s: clamp(hsl.s * 1.05, 0, 100), l: clamp(hsl.l - 10, 8, 92) },
+      { ...hsl, s: clamp(hsl.s * 1.1, 0, 100), l: clamp(hsl.l - 20, 8, 92) },
+    ],
+    tints: Array.from({ length: 9 }, (_, i) => ({
+      ...hsl,
+      l: clamp(92 - (i * (92 - 8)) / 8, 8, 92),
+    })),
+  };
+}
+
+/* ================= DOM / RENDERING ================= */
+const state = {
+  base: "#6366F1",
+  extracted: [],
+};
+
+const $ = id => document.getElementById(id);
+
+function makeSwatch(hex) {
+  const h = normalizeHex(hex) || "#000000";
+  const rgb = hexToRgb(h);
+  const hsl = hexToHsl(h);
+  const wcag = wcagLabel(h);
+  const dark = wcag.against === "#fff";
+
+  const el = document.createElement("div");
+  el.className = "swatch";
+  el.style.background = h;
+  el.style.color = dark ? "#fff" : "#161621";
+
+  const badge = document.createElement("div");
+  badge.className = "wcag" + (dark ? " dark-fg" : "");
+  badge.textContent = `${wcag.ratio}  ${wcag.tier}`;
+  el.appendChild(badge);
+
+  const setBase = document.createElement("button");
+  setBase.className = "set-base" + (dark ? " dark-fg" : "");
+  setBase.textContent = "set as base →";
+  setBase.addEventListener("click", e => {
+    e.stopPropagation();
+    setBaseColor(h);
+  });
+  el.appendChild(setBase);
+
+  const codes = document.createElement("div");
+  codes.className = "codes";
+  const hexEl = document.createElement("div");
+  hexEl.className = "hex";
+  hexEl.textContent = h;
+  const rgbEl = document.createElement("div");
+  rgbEl.className = "rgb";
+  rgbEl.textContent = `rgb(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)})`;
+  codes.appendChild(hexEl);
+  codes.appendChild(rgbEl);
+  el.appendChild(codes);
+
+  el.addEventListener("click", () => copyText(h));
+  el.title = "Click to copy HEX · use button to set as base";
+  return el;
+}
+
+function renderPaletteInto(id, hsls) {
+  const grid = $(id);
+  grid.innerHTML = "";
+  hsls.forEach(hsl => grid.appendChild(makeSwatch(hslToHex(hsl))));
+}
+
+function renderExtracted(hexes) {
+  const grid = $("extracted-grid");
+  grid.innerHTML = "";
+  hexes.forEach(h => grid.appendChild(makeSwatch(h)));
+  $("extracted-wrap").classList.toggle("visible", hexes.length > 0);
+}
+
+function renderGradient(baseHex) {
+  const complement = hslToHex(rotate(hexToHsl(baseHex), 180));
+  $("gradient-strip").style.background = `linear-gradient(90deg, ${baseHex}, ${complement})`;
+  $("gradient-start").textContent = baseHex;
+  $("gradient-end").textContent = complement;
+}
+
+function render() {
+  const base = state.base;
+  const p = palettes(base);
+  renderPaletteInto("pal-complementary", p.complementary);
+  renderPaletteInto("pal-split", p.split);
+  renderPaletteInto("pal-triadic", p.triadic);
+  renderPaletteInto("pal-analogous", p.analogous);
+  renderPaletteInto("pal-tetradic", p.tetradic);
+  renderPaletteInto("pal-mono", p.mono);
+  renderPaletteInto("pal-tints", p.tints);
+  renderGradient(base);
+  updateBaseUI(base);
+}
+
+function updateBaseUI(base) {
+  $("big-swatch").style.background = base;
+  $("color-picker").value = base.toLowerCase();
+  $("hex-input").value = base;
+  const rgb = hexToRgb(base);
+  $("rgb-label").textContent = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  updateFavicon(base);
+  document.title = `ChromaStudio · ${base}`;
+}
+
+function setBaseColor(hex) {
+  const n = normalizeHex(hex);
+  if (!n) return;
+  state.base = n;
+  render();
+}
+
+function updateFavicon(hex) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='${hex}'/></svg>`;
+  $("favicon").href = "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+/* ================= INTERACTIONS ================= */
+function copyText(text) {
+  const t = text.toString();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => toast("Copied " + t));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {}
+    ta.remove();
+    toast("Copied " + t);
+  }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1400);
+}
+
+/* Color picker + hex input */
+$("color-picker").addEventListener("input", e => setBaseColor(e.target.value));
+$("hex-input").addEventListener("input", e => {
+  const v = e.target.value.trim();
+  if (isValidHex(v)) setBaseColor(normalizeHex(v));
+});
+$("hex-input").addEventListener("blur", e => {
+  const n = normalizeHex(e.target.value);
+  if (n) { state.base = n; render(); }
+  else { e.target.value = state.base; }
+});
+
+/* Theme toggle */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("theme-toggle").textContent = theme === "dark" ? "☀ Light" : "☾ Dark";
+  try { localStorage.setItem("chromastudio-theme", theme); } catch {}
+}
+$("theme-toggle").addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme");
+  applyTheme(current === "dark" ? "light" : "dark");
+});
+(function initTheme() {
+  let stored = null;
+  try { stored = localStorage.getItem("chromastudio-theme"); } catch {}
+  if (!stored) stored = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  applyTheme(stored);
+})();
+
+/* ================= CLAUDE IMAGE ANALYSIS ================= */
+const CLAUDE_ENDPOINT = "https://api.anthropic.com/v1/messages";
+const CLAUDE_MODEL = "claude-sonnet-4-20250514";
+const EXTRACT_PROMPT = "Extract 6 dominant colors. Return ONLY a JSON array of hex codes.";
+
+function setStatus(msg) { $("analysis-status").textContent = msg || ""; }
+
+async function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = reject;
+    r.onload = () => {
+      const s = r.result.toString();
+      const comma = s.indexOf(",");
+      resolve({ media_type: file.type || "image/jpeg", data: s.slice(comma + 1) });
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function parseHexArray(text) {
+  const match = text.match(/\[[\s\S]*?\]/);
+  if (!match) throw new Error("No JSON array in response");
+  const arr = JSON.parse(match[0]);
+  return arr.map(normalizeHex).filter(Boolean);
+}
+
+async function callClaude(body) {
+  const res = await fetch(CLAUDE_ENDPOINT, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error("Claude API " + res.status);
+  const json = await res.json();
+  const text = json.content && json.content[0] && json.content[0].text;
+  if (!text) throw new Error("Empty response");
+  return text;
+}
+
+async function analyzeBase64(media_type, data, previewSrc) {
+  setStatus("Analyzing with Claude…");
+  $("img-preview").src = previewSrc;
+  $("img-preview").style.display = "block";
+  try {
+    const text = await callClaude({
+      model: CLAUDE_MODEL,
+      max_tokens: 200,
+      messages: [{
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type, data } },
+          { type: "text", text: EXTRACT_PROMPT },
+        ],
+      }],
+    });
+    const hexes = parseHexArray(text);
+    handleExtracted(hexes);
+  } catch (err) {
+    setStatus("Failed: " + err.message);
+  }
+}
+
+async function analyzeUrl(url) {
+  setStatus("Analyzing URL with Claude…");
+  $("img-preview").src = url;
+  $("img-preview").style.display = "block";
+  try {
+    const text = await callClaude({
+      model: CLAUDE_MODEL,
+      max_tokens: 200,
+      messages: [{
+        role: "user",
+        content: [
+          { type: "image", source: { type: "url", url } },
+          { type: "text", text: EXTRACT_PROMPT },
+        ],
+      }],
+    });
+    const hexes = parseHexArray(text);
+    handleExtracted(hexes);
+  } catch (err) {
+    setStatus("Failed: " + err.message);
+  }
+}
+
+function handleExtracted(hexes) {
+  if (!hexes.length) { setStatus("No colors returned"); return; }
+  state.extracted = hexes;
+  renderExtracted(hexes);
+  setStatus(`Extracted ${hexes.length} colors`);
+  setBaseColor(hexes[0]);
+}
+
+/* File input + drag/drop + paste */
+$("file-input").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const { media_type, data } = await fileToBase64(file);
+  analyzeBase64(media_type, data, "data:" + media_type + ";base64," + data);
+});
+
+const dz = $("drop-zone");
+dz.addEventListener("click", () => $("file-input").click());
+["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault(); e.stopPropagation(); dz.classList.add("over");
+}));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault(); e.stopPropagation(); if (ev === "dragleave") dz.classList.remove("over");
+}));
+dz.addEventListener("drop", async e => {
+  dz.classList.remove("over");
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!file) return;
+  const { media_type, data } = await fileToBase64(file);
+  analyzeBase64(media_type, data, "data:" + media_type + ";base64," + data);
+});
+
+document.addEventListener("paste", async e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (!file) continue;
+      const { media_type, data } = await fileToBase64(file);
+      analyzeBase64(media_type, data, "data:" + media_type + ";base64," + data);
+      return;
+    }
+    if (item.kind === "string" && item.type === "text/plain") {
+      item.getAsString(s => {
+        const trimmed = s.trim();
+        if (/^https?:\/\//.test(trimmed)) {
+          $("url-input").value = trimmed;
+          analyzeUrl(trimmed);
+        }
+      });
+    }
+  }
+});
+
+$("url-btn").addEventListener("click", () => {
+  const v = $("url-input").value.trim();
+  if (v) analyzeUrl(v);
+});
+
+/* ================= EXPORT CSS ================= */
+function buildCss() {
+  const base = state.base;
+  const p = palettes(base);
+  const lines = [":root {"];
+  lines.push(`  --base: ${base};`);
+  const pushList = (name, arr) => arr.forEach((hsl, i) =>
+    lines.push(`  --${name}-${i + 1}: ${hslToHex(hsl)};`));
+  pushList("complementary", p.complementary);
+  pushList("split", p.split);
+  pushList("triadic", p.triadic);
+  pushList("analogous", p.analogous);
+  pushList("tetradic", p.tetradic);
+  pushList("mono", p.mono);
+  pushList("tint", p.tints);
+  if (state.extracted.length) {
+    state.extracted.forEach((h, i) => lines.push(`  --extracted-${i + 1}: ${h};`));
+  }
+  lines.push("}");
+  return lines.join("\n");
+}
+
+$("export-btn").addEventListener("click", () => {
+  $("export-pre").textContent = buildCss();
+  $("modal").classList.add("show");
+});
+$("modal-close").addEventListener("click", () => $("modal").classList.remove("show"));
+$("modal").addEventListener("click", e => {
+  if (e.target === $("modal")) $("modal").classList.remove("show");
+});
+$("copy-css").addEventListener("click", () => copyText($("export-pre").textContent));
+
+/* ================= BOOT ================= */
+render();
+</script>
+</body>
+</html>
